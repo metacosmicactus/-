@@ -1,14 +1,639 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bg">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bulgaria Emergency Powers</title>
-    <style>
-        /* Add your CSS styles here */
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Извънредни условия — Ограничения на правомощията и правата</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0a0c0f;
+  --panel: #0f1218;
+  --border: #1e2533;
+  --text: #b8c8d8;
+  --muted: #3a5068;
+
+  --normal:  #3a7fd4;   /* нормален режим */
+  --emerg:   #e8a030;   /* извънредно положение */
+  --epid:    #e05050;   /* епидемична обстановка */
+  --caretk:  #58c880;   /* служебно правителство */
+  --citizen: #a878e8;   /* граждани */
+  --mvr:     #e8604a;   /* МВР */
+  --sud:     #78a8e8;   /* съдилища */
+  --pres:    #c8d0e0;   /* президент */
+  --preh:    #f0c040;   /* ограничен */
+  --allow:   #48b870;   /* разрешено */
+  --forbid:  #e04040;   /* забранено */
+  --cond:    #d08030;   /* условно */
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:400;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(232,160,48,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(224,80,80,0.04) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+.page { position:relative; z-index:1; max-width:1440px; margin:0 auto; padding:36px 24px 80px; }
+
+/* ─ Header ─ */
+header {
+  display:flex; align-items:flex-start; gap:24px;
+  border-bottom:2px solid var(--emerg);
+  padding-bottom:20px; margin-bottom:36px;
+}
+.header-accent {
+  width:6px; min-height:80px;
+  background:linear-gradient(var(--emerg), var(--epid));
+  flex-shrink:0;
+}
+header h1 { font-size:clamp(20px,3vw,34px); font-weight:800; line-height:1.1; color:#fff; }
+header h1 span { color:var(--emerg); }
+.header-sub { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-top:8px; letter-spacing:1px; line-height:1.6; }
+
+/* ─ Mode selector tabs ─ */
+.mode-tabs {
+  display:flex; gap:4px; margin-bottom:28px; flex-wrap:wrap;
+}
+.tab {
+  padding:8px 18px; font-size:13px; font-weight:700; letter-spacing:1px;
+  text-transform:uppercase; cursor:pointer; border:1px solid;
+  transition:all 0.2s; user-select:none;
+}
+.tab.normal { border-color:var(--normal); color:var(--normal); }
+.tab.normal.active, .tab.normal:hover { background:var(--normal); color:#000; }
+.tab.emerg { border-color:var(--emerg); color:var(--emerg); }
+.tab.emerg.active, .tab.emerg:hover { background:var(--emerg); color:#000; }
+.tab.epid { border-color:var(--epid); color:var(--epid); }
+.tab.epid.active, .tab.epid:hover { background:var(--epid); color:#fff; }
+.tab.caretk { border-color:var(--caretk); color:var(--caretk); }
+.tab.caretk.active, .tab.caretk:hover { background:var(--caretk); color:#000; }
+
+/* ─ Sections ─ */
+.section { margin-bottom:32px; }
+.section-header {
+  font-family:'Space Mono',monospace; font-size:9px; letter-spacing:3px;
+  text-transform:uppercase; color:var(--muted);
+  border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:16px;
+}
+
+/* ─ Timeline / mode bar ─ */
+.regime-bar {
+  display:flex; gap:0; margin-bottom:28px; overflow:hidden; border:1px solid var(--border);
+}
+.regime-seg {
+  flex:1; padding:14px 16px; position:relative;
+}
+.regime-seg::after {
+  content:'▶'; position:absolute; right:-8px; top:50%; transform:translateY(-50%);
+  color:var(--muted); font-size:14px; z-index:2;
+}
+.regime-seg:last-child::after { display:none; }
+.regime-label { font-size:10px; font-family:'Space Mono',monospace; letter-spacing:1px; margin-bottom:4px; }
+.regime-title { font-size:14px; font-weight:700; line-height:1.2; }
+.regime-law { font-size:9px; font-family:'Space Mono',monospace; color:var(--muted); margin-top:4px; }
+.seg-normal { background:#0d1520; border-left:3px solid var(--normal); }
+.seg-normal .regime-title { color:var(--normal); }
+.seg-emerg { background:#16100a; border-left:3px solid var(--emerg); }
+.seg-emerg .regime-title { color:var(--emerg); }
+.seg-epid { background:#160a0a; border-left:3px solid var(--epid); }
+.seg-epid .regime-title { color:var(--epid); }
+
+/* ─ Big comparison grid ─ */
+.compare-grid {
+  display:grid; grid-template-columns:200px repeat(4, 1fr);
+  border:1px solid var(--border); overflow:hidden;
+  margin-bottom:28px;
+}
+.cg-header {
+  font-family:'Space Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  padding:10px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border);
+  background:var(--panel);
+}
+.cg-header.col-normal { color:var(--normal); border-top:2px solid var(--normal); }
+.cg-header.col-emerg  { color:var(--emerg);  border-top:2px solid var(--emerg); }
+.cg-header.col-epid   { color:var(--epid);   border-top:2px solid var(--epid); }
+.cg-header.col-care   { color:var(--caretk); border-top:2px solid var(--caretk); }
+
+.cg-row-label {
+  padding:10px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border);
+  background:var(--panel); font-size:11px; font-weight:600; color:var(--text);
+  display:flex; align-items:center;
+}
+.cg-cell {
+  padding:10px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border);
+  font-size:11px; line-height:1.4; color:var(--text);
+}
+.cg-cell:last-child { border-right:none; }
+.cg-row-label.section-sep {
+  background:#060810; font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--muted); grid-column:1/-1; border-right:none;
+}
+
+.pill {
+  display:inline-block; padding:1px 7px; font-size:9px; font-family:'Space Mono',monospace;
+  letter-spacing:1px; border-radius:2px; margin-bottom:4px; font-weight:700;
+}
+.pill-allow  { background:rgba(72,184,112,0.15); color:var(--allow); border:1px solid var(--allow); }
+.pill-forbid { background:rgba(224,64,64,0.15);  color:var(--forbid); border:1px solid var(--forbid); }
+.pill-cond   { background:rgba(208,128,48,0.15); color:var(--cond);   border:1px solid var(--cond); }
+.pill-na     { background:rgba(60,80,104,0.2);   color:var(--muted);  border:1px solid var(--muted); }
+
+/* ─ Authority flow cards ─ */
+.auth-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:12px; margin-bottom:28px; }
+.auth-card {
+  border:1px solid var(--border); background:var(--panel); padding:16px;
+  position:relative;
+}
+.auth-card-mode {
+  position:absolute; top:0; right:0;
+  font-family:'Space Mono',monospace; font-size:8px; padding:3px 8px; letter-spacing:1px;
+}
+.auth-card h3 { font-size:14px; font-weight:700; margin-bottom:4px; }
+.auth-card .law { font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); margin-bottom:10px; }
+
+.power-list { list-style:none; }
+.power-list li {
+  padding:4px 0 4px 16px; position:relative; font-size:11px; line-height:1.4; border-bottom:1px solid #0d1218;
+}
+.power-list li::before { position:absolute; left:0; font-size:11px; }
+.power-list li.allow::before  { content:'✓'; color:var(--allow); }
+.power-list li.forbid::before { content:'✗'; color:var(--forbid); }
+.power-list li.cond::before   { content:'◐'; color:var(--cond); }
+.power-list li.note::before   { content:'!'; color:var(--emerg); }
+
+/* ─ Citizen rights matrix ─ */
+.rights-section { margin-bottom:28px; }
+
+.rights-grid {
+  display:grid; grid-template-columns:220px repeat(3,1fr);
+  border:1px solid var(--border); overflow:hidden;
+}
+
+/* ─ Procedure flow ─ */
+.pflow { display:flex; align-items:stretch; gap:0; overflow-x:auto; margin-bottom:28px; }
+.pstep {
+  flex:1; min-width:150px; border:1px solid var(--border); background:var(--panel); padding:12px 14px; position:relative;
+}
+.pstep::after {
+  content:'▶'; position:absolute; right:-12px; top:50%; transform:translateY(-50%);
+  color:var(--muted); font-size:14px; z-index:2; background:var(--bg); padding:2px 1px;
+}
+.pstep:last-child::after { display:none; }
+.pstep .num { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--border); line-height:1; }
+.pstep .actor { font-size:11px; font-weight:700; margin:4px 0 3px; }
+.pstep .act { font-size:10px; color:var(--muted); line-height:1.4; }
+.pstep .ref { font-family:'Space Mono',monospace; font-size:8px; color:#1e2533; margin-top:5px; }
+
+/* ─ Critical notes ─ */
+.crits { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:28px; }
+.crit-box { border:1px solid; padding:14px 16px; }
+.crit-box h4 { font-size:13px; font-weight:700; margin-bottom:8px; }
+.crit-box p { font-size:11px; line-height:1.5; color:var(--text); }
+.crit-box.emerg { border-color:var(--emerg); }
+.crit-box.emerg h4 { color:var(--emerg); }
+.crit-box.epid  { border-color:var(--epid); }
+.crit-box.epid  h4 { color:var(--epid); }
+.crit-box.care  { border-color:var(--caretk); }
+.crit-box.care  h4 { color:var(--caretk); }
+.crit-box.const { border-color:var(--pres); }
+.crit-box.const h4 { color:var(--pres); }
+
+.sep { height:1px; background:linear-gradient(90deg, var(--border), transparent); margin:24px 0; }
+
+@media (max-width:900px) {
+  .compare-grid { grid-template-columns:1fr; }
+  .crits { grid-template-columns:1fr; }
+  .auth-grid { grid-template-columns:1fr; }
+}
+</style>
 </head>
 <body>
-    <h1>Bulgaria Emergency Powers</h1>
+<div class="page">
+
+<!-- HEADER -->
+<header>
+  <div class="header-accent"></div>
+  <div>
+    <h1>Извънредни условия<br><span>Кой какво може, кой какво не може</span></h1>
+    <div class="header-sub">
+      РЕЖИМИ: Нормален · Извънредно положение (Чл.84 т.12 КРБ) · Извънредна епидемична обстановка (Чл.63 ЗЗ) · Служебно правителство (Чл.99 ал.5 КРБ)<br>
+      ОБХВАТ: МС · Служебен кабинет · МВР · МРРБ/ДНСК · Прокуратура · Съдилища · Граждани
+    </div>
+  </div>
+</header>
+
+<!-- РЕЖИМ TIMELINE -->
+<div class="section-header">00 · ХРОНОЛОГИЯ НА РЕЖИМИТЕ — от нормален до извънредна обстановка</div>
+<div class="regime-bar">
+  <div class="regime-seg seg-normal">
+    <div class="regime-label" style="color:var(--normal)">РЕЖИМ 1</div>
+    <div class="regime-title" style="color:var(--normal)">Нормален</div>
+    <div class="regime-law">Конституция · Закони</div>
+  </div>
+  <div class="regime-seg seg-emerg">
+    <div class="regime-label" style="color:var(--emerg)">РЕЖИМ 2</div>
+    <div class="regime-title" style="color:var(--emerg)">Извънредно положение</div>
+    <div class="regime-law">Чл.84 т.12 КРБ · НС гласува · МС изпълнява</div>
+  </div>
+  <div class="regime-seg" style="background:#120e10; border-left:3px solid #c058a8">
+    <div class="regime-label" style="color:#c058a8">ПРЕХОД</div>
+    <div class="regime-title" style="color:#c058a8">Епидемична обстановка</div>
+    <div class="regime-law">Чл.63 ЗЗ · МС решава · Мин. Здраве заповяда</div>
+  </div>
+  <div class="regime-seg seg-epid">
+    <div class="regime-label" style="color:var(--epid)">РЕЖИМ 3</div>
+    <div class="regime-title" style="color:var(--epid)">Извънредна епидемична обст.</div>
+    <div class="regime-law">Чл.63 ЗЗ · Решение на МС</div>
+  </div>
+  <div class="regime-seg" style="background:#0d160d; border-left:3px solid var(--caretk)">
+    <div class="regime-label" style="color:var(--caretk)">ПАРАЛЕЛЕН</div>
+    <div class="regime-title" style="color:var(--caretk)">Служебно правителство</div>
+    <div class="regime-law">Чл.99 ал.5 КРБ · Указ на Президента</div>
+  </div>
+</div>
+
+<!-- ГОЛЯМА МАТРИЦА ЗА СРАВНЕНИЕ -->
+<div class="section-header">01 · СРАВНИТЕЛНА МАТРИЦА — Кой може какво при кой режим</div>
+<div class="compare-grid">
+  <!-- Headers -->
+  <div class="cg-header" style="background:#080c10; border-top:2px solid var(--border)">СУБЕКТ / ДЕЙСТВИЕ</div>
+  <div class="cg-header col-normal">Нормален режим</div>
+  <div class="cg-header col-emerg">Извънредно положение</div>
+  <div class="cg-header col-epid">Епид. обстановка</div>
+  <div class="cg-header col-care">Служебен кабинет</div>
+
+  <!-- МИНИСТЕРСКИ СЪВЕТ -->
+  <div class="cg-row-label section-sep">── МИНИСТЕРСКИ СЪВЕТ</div>
+
+  <div class="cg-row-label">Промяна на държавен бюджет</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>С проект до НС</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Необходима е НС</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Необходима е НС</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Не може без парламент</div>
+
+  <div class="cg-row-label">Ограничаване на граждански права</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Само НС по Конституцията</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>На основание Закона за ИП</div>
+  <div class="cg-cell"><span class="pill pill-cond">ДЕЛЕГИРАНО</span><br>Мин. Здраве по Чл.63 ЗЗ</div>
+  <div class="cg-cell"><span class="pill pill-cond">СПОРНО</span><br>КС Решение №20/1992</div>
+
+  <div class="cg-row-label">Международни договори</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Без ратификация НС</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Само текущи</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Само текущи</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Изисква НС (Чл.85 КРБ)</div>
+
+  <div class="cg-row-label">Изпращане на войски извън страната</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Само НС (Чл.84 т.11)</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Само НС</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Само НС</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Изрично забранено</div>
+
+  <div class="cg-row-label">Вземане на държавен заем</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Трябва съгласие на НС</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Трябва НС</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Трябва НС</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Без НС — невъзможно</div>
+
+  <div class="cg-row-label">Законодателна инициатива</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Пълна</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Ако НС работи</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Ако НС работи</div>
+  <div class="cg-cell"><span class="pill pill-cond">ОГРАНИЧЕНО</span><br>Само текущи дела</div>
+
+  <!-- МВР -->
+  <div class="cg-row-label section-sep">── МВР / ПОЛИЦИЯ</div>
+
+  <div class="cg-row-label">Проверка на самоличност</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>При конкретни основания (ЗМВР Чл.70)</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>На КПП + всички основания</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Проверка целта на пътуването</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Стандартни основания ЗМВР</div>
+
+  <div class="cg-row-label">Ограничаване на движението</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Без правно основание</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>По Заповед на МЗ + КПП</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Само по изрична Заповед на МЗ</div>
+  <div class="cg-cell"><span class="pill pill-na">СТАНДАРТНО</span><br>Без специален режим</div>
+
+  <div class="cg-row-label">Глобяване за движение</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Без нарушение на ред</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>До 5000 лв. при нарушение на заповед</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Само за изрично забранени зони (паркове, пл.)</div>
+  <div class="cg-cell"><span class="pill pill-na">СТАНДАРТНО</span><br>ЗАНН</div>
+
+  <div class="cg-row-label">Задържане без прокурор</div>
+  <div class="cg-cell"><span class="pill pill-cond">24 часа</span><br>Чл.72 ЗМВР</div>
+  <div class="cg-cell"><span class="pill pill-cond">24 часа +</span><br>По НПК при нарушения</div>
+  <div class="cg-cell"><span class="pill pill-cond">24 часа</span><br>Стандартно</div>
+  <div class="cg-cell"><span class="pill pill-cond">24 часа</span><br>Стандартно</div>
+
+  <div class="cg-row-label">Принудително изпълнение на адм. заповеди (напр. ДНСК)</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>При искане от адм. орган</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Разширено</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Стандартно</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Стандартно</div>
+
+  <!-- МИНИСТЕРСТВО ЗДРАВЕ -->
+  <div class="cg-row-label section-sep">── МИНИСТЪР НА ЗДРАВЕОПАЗВАНЕТО</div>
+
+  <div class="cg-row-label">Обявяване на епидемична обстановка</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span><br>Само МС с Решение</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>В рамките на ИП</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Чл.63 ЗЗ · по предложение на ГДЗИ</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Може — служебен кабинет</div>
+
+  <div class="cg-row-label">Заповед за затваряне на паркове, обекти</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span></div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Заповед РД-01-143/2020</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Чл.63 ал.2 ЗЗ</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Независимо от режима</div>
+
+  <div class="cg-row-label">Задължителна карантина на граждани</div>
+  <div class="cg-cell"><span class="pill pill-forbid">НЕ</span></div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Закон за ИП</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Чл.61 ЗЗ · контрол МВР + РЗИ</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Независимо от режима</div>
+
+  <!-- ПРОКУРАТУРА -->
+  <div class="cg-row-label section-sep">── ПРОКУРАТУРА</div>
+
+  <div class="cg-row-label">Наказателно преследване за нарушения на мерките</div>
+  <div class="cg-cell"><span class="pill pill-na">Н/П</span><br>Няма специален режим</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>НК Чл.355 ал.2 — до 5 г. затвор</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>НК Чл.355 ал.2 — до 5 г. затвор</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Независимо от режима</div>
+
+  <div class="cg-row-label">Протест срещу незаконни адм. актове</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>ЗСВ Чл.145</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Включително срещу заповеди при ИП</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Срещу заповеди на МЗ</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Пълна независимост</div>
+
+  <!-- СЪДИЛИЩА -->
+  <div class="cg-row-label section-sep">── СЪДИЛИЩА</div>
+
+  <div class="cg-row-label">Разглеждане на дела</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Нормален ред</div>
+  <div class="cg-cell"><span class="pill pill-cond">ОГРАНИЧЕНО</span><br>Само неотложни (13.03–13.05.2020)</div>
+  <div class="cg-cell"><span class="pill pill-cond">УСЛОВНО</span><br>Може от разстояние</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Независими</div>
+
+  <div class="cg-row-label">Обжалване на заповеди (ДНСК, МВР, МЗ)</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>АПК · 14 дни</div>
+  <div class="cg-cell"><span class="pill pill-cond">ОГРАНИЧЕНО</span><br>Само неотложни</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Нормален ред</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Нормален ред</div>
+
+  <!-- ГРАЖДАНИ -->
+  <div class="cg-row-label section-sep">── ГРАЖДАНИ</div>
+
+  <div class="cg-row-label">Свободно движение в страната</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Конст. Чл.35</div>
+  <div class="cg-cell"><span class="pill pill-forbid">ОГРАНИЧЕНО</span><br>КПП · Декларация за цел</div>
+  <div class="cg-cell"><span class="pill pill-cond">ЧАСТИЧНО</span><br>Улици — свободно; паркове — забранено</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Без специален режим</div>
+
+  <div class="cg-row-label">Разходка на обществени места</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span></div>
+  <div class="cg-cell"><span class="pill pill-forbid">ЗАБРАНЕНО</span><br>Паркове, площадки, градинки</div>
+  <div class="cg-cell"><span class="pill pill-cond">ЧАСТИЧНО</span><br>Улицата е свободна; паркове — по заповед</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span></div>
+
+  <div class="cg-row-label">Право на труд</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Конст. Чл.48</div>
+  <div class="cg-cell"><span class="pill pill-cond">ОГРАНИЧЕНО</span><br>Дистанционно · Затворени сектори</div>
+  <div class="cg-cell"><span class="pill pill-cond">ОГРАНИЧЕНО</span><br>Секторни забрани по заповед на МЗ</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span></div>
+
+  <div class="cg-row-label">Обжалване на глоби и санкции</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>ЗАНН · Съд</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>Дори и при ИП</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span><br>ЗАНН · Адм. съд</div>
+  <div class="cg-cell"><span class="pill pill-allow">ДА</span></div>
+</div>
+
+<!-- ДЕТАЙЛНИ КАРТИ ЗА ВСЕКИ СУБЕКТ -->
+<div class="section-header">02 · ДЕТАЙЛНИ ПРАВОМОЩИЯ ПО СУБЕКТ — служебен кабинет + пандемия + избори</div>
+<div class="auth-grid">
+
+  <!-- Служебно правителство -->
+  <div class="auth-card" style="border-color:var(--caretk)">
+    <div class="auth-card-mode" style="background:var(--caretk); color:#000">СЛУЖЕБЕН КАБИНЕТ</div>
+    <h3 style="color:var(--caretk)">Служебно правителство</h3>
+    <div class="law">КРБ Чл.99 ал.5 · КС Решение №20/1992 · Срок: ~3 месеца</div>
+    <ul class="power-list">
+      <li class="allow">Ръководи вътрешна и външна политика (текущи дела)</li>
+      <li class="allow">Назначен с указ на Президента — без вот на доверие от НС</li>
+      <li class="allow">Организира и провежда предсрочните парламентарни избори</li>
+      <li class="allow">Обявява извънредна епидемична обстановка (ако е нужно)</li>
+      <li class="allow">Изпълнява приетия бюджет — без право на промяна</li>
+      <li class="allow">Президентът може да прави промени в състава му</li>
+      <li class="forbid">НЕ може да промени Закона за държавния бюджет</li>
+      <li class="forbid">НЕ може да сключи държавен заем</li>
+      <li class="forbid">НЕ може да изпраща войски извън страната</li>
+      <li class="forbid">НЕ може да сключва договори, изискващи ратификация от НС</li>
+      <li class="forbid">НЕ може да провежда дългосрочна реформа в данъчната политика</li>
+      <li class="cond">СПОРНО: дали може да въвежда нова политика с дългосрочен ефект</li>
+      <li class="note">Отговорен е пред Президента, не пред НС (което е разпуснато)</li>
+    </ul>
+  </div>
+
+  <!-- МВР при извънредно положение -->
+  <div class="auth-card" style="border-color:var(--emerg)">
+    <div class="auth-card-mode" style="background:var(--emerg); color:#000">ИЗВЪНРЕДНО ПОЛОЖЕНИЕ</div>
+    <h3 style="color:var(--emerg)">МВР при извънредно положение</h3>
+    <div class="law">Закон за ИП · ЗМВР · Заповед РД-01-143/20.03.2020</div>
+    <ul class="power-list">
+      <li class="allow">Организира КПП на входовете на областни градове</li>
+      <li class="allow">Проверява декларация за цел на пътуване</li>
+      <li class="allow">Глобява до 5000 лв. за нарушения на заповеди (ЗАНН)</li>
+      <li class="allow">Разпръсква групи, нарушаващи ограниченията</li>
+      <li class="allow">Контрол на карантина — съвместно с РЗИ</li>
+      <li class="allow">Принудително изпълнение на административни заповеди</li>
+      <li class="forbid">НЕ може да глобява за ходене по улицата без изрична забрана</li>
+      <li class="forbid">НЕ може да задържа без конкретно правно основание</li>
+      <li class="forbid">НЕ може да влиза в жилище без заповед на прокурор/съд</li>
+      <li class="cond">Може да предупреждава и нарежда разпръскване на групи</li>
+      <li class="note">Полицаят може да провери самоличността на КПП — 4-то основание ЗМВР</li>
+    </ul>
+  </div>
+
+  <!-- МВР при епидемична обстановка -->
+  <div class="auth-card" style="border-color:var(--epid)">
+    <div class="auth-card-mode" style="background:var(--epid); color:#fff">ЕПИД. ОБСТАНОВКА</div>
+    <h3 style="color:var(--epid)">МВР при епидемична обстановка</h3>
+    <div class="law">Чл.63 ЗЗ · ЗМВР Чл.70 · Заповеди на МЗ</div>
+    <ul class="power-list">
+      <li class="allow">Контрол на карантина — насрещни проверки с данни от РЗИ</li>
+      <li class="allow">Глобява за нарушаване на изрично забранени зони (паркове)</li>
+      <li class="allow">Стандартна проверка на самоличност по ЗМВР Чл.70</li>
+      <li class="allow">Принудително изпълнение на заповеди на МЗ</li>
+      <li class="forbid">НЕ може да глобява за разходка по улица (ако няма изрична забрана)</li>
+      <li class="forbid">НЕ може да ограничава движение без заповед на МЗ</li>
+      <li class="cond">Може да предупреждава за спазване на дистанция</li>
+      <li class="note">Разграничение: улица = свободна; парк = забранен (при заповед)</li>
+      <li class="note">Обработва лични данни за проверка целта на пътуването</li>
+    </ul>
+  </div>
+
+  <!-- Министър здраве -->
+  <div class="auth-card" style="border-color:#c058a8">
+    <div class="auth-card-mode" style="background:#c058a8; color:#fff">МИН. ЗДРАВЕ</div>
+    <h3 style="color:#c058a8">Министър на здравеопазването</h3>
+    <div class="law">Чл.63 ЗЗ · Закон за ИП · Наредба № 21/2021</div>
+    <ul class="power-list">
+      <li class="allow">Издава заповеди за противоепидемични мерки</li>
+      <li class="allow">Затваря паркове, площадки, обекти с обществено предназначение</li>
+      <li class="allow">Въвежда задължителни маски, дистанция, работно време</li>
+      <li class="allow">Нарежда задължителна карантина (Чл.61 ЗЗ)</li>
+      <li class="allow">Забранява събирания над определен брой хора</li>
+      <li class="allow">Въвежда различни режими за различни области/региони</li>
+      <li class="forbid">НЕ може да ограничава права без изрична законова основа</li>
+      <li class="forbid">НЕ може да въвежда мерки след изтичане на обстановката</li>
+      <li class="cond">Президентът оспорва: безсрочната обстановка е противоконституционна</li>
+      <li class="note">Заповедите му са административни актове — обжалваеми пред Адм. съд</li>
+    </ul>
+  </div>
+
+  <!-- Гражданин -->
+  <div class="auth-card" style="border-color:var(--citizen)">
+    <div class="auth-card-mode" style="background:var(--citizen); color:#fff">ГРАЖДАНИ</div>
+    <h3 style="color:var(--citizen)">Права и задължения на гражданина</h3>
+    <div class="law">Конституция Чл.35 · Чл.48 · Чл.54 · ЗМВР Чл.70 · ЗАНН</div>
+    <ul class="power-list">
+      <li class="allow">Право на обжалване на всяка глоба по ЗАНН пред Районен съд</li>
+      <li class="allow">Право да изисква правно основание при проверка</li>
+      <li class="allow">Право на адвокат при задържане (незабавно)</li>
+      <li class="allow">Задължен да предостави документ за самоличност при законна проверка</li>
+      <li class="allow">При КПП — задължен да предостави декларация за цел на пътуване</li>
+      <li class="forbid">НЕ е длъжен да обяснява защо се разхожда по улица (при нормален режим)</li>
+      <li class="cond">При карантина — задължен да стои вкъщи · Контрол от МВР+РЗИ</li>
+      <li class="cond">Може да подаде жалба срещу действия на полицай до Инспектората на МВР</li>
+      <li class="note">НК Чл.355 ал.2: нарушаване на мерки по пандемия = до 5 г. затвор при смъртни случаи</li>
+    </ul>
+  </div>
+
+  <!-- Президент -->
+  <div class="auth-card" style="border-color:var(--pres)">
+    <div class="auth-card-mode" style="background:var(--pres); color:#000">ПРЕЗИДЕНТ</div>
+    <h3 style="color:var(--pres)">Президентът при кризисни условия</h3>
+    <div class="law">КРБ Чл.99 ал.5 · Чл.100 · Чл.102</div>
+    <ul class="power-list">
+      <li class="allow">Назначава служебно правителство с указ (без приподписване)</li>
+      <li class="allow">Разпуска Народното събрание и насрочва избори</li>
+      <li class="allow">Прави промени в служебния кабинет по всяко време</li>
+      <li class="allow">Сезира Конституционен съд при съмнение за противоконституционност</li>
+      <li class="allow">Връща закони за повторно обсъждане (вето)</li>
+      <li class="allow">Върховен главнокомандващ на ВС</li>
+      <li class="forbid">НЕ може да управлява служебния кабинет оперативно</li>
+      <li class="forbid">НЕ може да отменя заповеди на министъра на здравеопазването</li>
+      <li class="note">КС Решение №20/1992: служебното правителство е отговорно пред Президента</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ПРОЦЕДУРА: ОБЖАЛВАНЕ НА ГЛОБА ОТ МВР ПРИ ПАНДЕМИЯ -->
+<div class="section-header">03 · ПРОЦЕДУРА — Гражданинът е глобен за нарушаване на COVID мерки · Как обжалва?</div>
+<div class="pflow">
+  <div class="pstep" style="border-left:3px solid var(--mvr)">
+    <div class="num">01</div>
+    <div class="actor" style="color:var(--mvr)">МВР / Полицай</div>
+    <div class="act">Съставя АУАН (Акт за установяване на адм. нарушение) на гражданина за нарушаване на заповед на МЗ</div>
+    <div class="ref">ЗАНН Чл.40 · Заповед МЗ</div>
+  </div>
+  <div class="pstep" style="border-left:3px solid var(--emerg)">
+    <div class="num">02</div>
+    <div class="actor" style="color:var(--emerg)">Наказващ орган (ОД МВР)</div>
+    <div class="act">Издава Наказателно постановление (НП) · Срок: 3 месеца от АУАН · Глоба до 5000 лв.</div>
+    <div class="ref">ЗАНН Чл.57</div>
+  </div>
+  <div class="pstep" style="border-left:3px solid var(--citizen)">
+    <div class="num">03</div>
+    <div class="actor" style="color:var(--citizen)">Гражданинът</div>
+    <div class="act">Обжалва НП пред Районен съд · Срок: 7 дни от получаване · Жалба до РС по местоизвършване</div>
+    <div class="ref">ЗАНН Чл.59</div>
+  </div>
+  <div class="pstep" style="border-left:3px solid var(--sud)">
+    <div class="num">04</div>
+    <div class="actor" style="color:var(--sud)">Районен съд</div>
+    <div class="act">Разглежда жалбата · Проверява: има ли правно основание за глобата? Налице ли е нарушение? · Отменя или потвърждава</div>
+    <div class="ref">ЗАНН Чл.63</div>
+  </div>
+  <div class="pstep" style="border-left:3px solid var(--sud)">
+    <div class="num">05</div>
+    <div class="actor" style="color:var(--sud)">Окръжен съд</div>
+    <div class="act">При касационна жалба срещу решението на РС · Финална инстанция по ЗАНН дела</div>
+    <div class="ref">ЗАНН Чл.63б · АПК</div>
+  </div>
+</div>
+
+<!-- КРИТИЧНИ ПРАВНИ НАПРЕЖЕНИЯ -->
+<div class="section-header">04 · КРИТИЧНИ ПРАВНИ НАПРЕЖЕНИЯ — Спорни зони между режимите</div>
+<div class="crits">
+  <div class="crit-box emerg">
+    <h4>⚡ Извънредно положение vs. Конституционни права</h4>
+    <p>Конституция Чл.57 ал.3 забранява злоупотреба с права, но <strong>Чл.84 т.12</strong> позволява ограничения при ИП само <em>временно</em> и <em>съразмерно</em>. При COVID-19 президентът Радев обжалва пред КС, че безсрочната епидемична обстановка нарушава Конституцията, защото <strong>НС абдикира от отговорността</strong> за ограничаване на основни права, делегирайки ги на министър.</p>
+  </div>
+  <div class="crit-box epid">
+    <h4>⚡ Улица vs. Парк — границата на полицейските правомощия</h4>
+    <p>При епидемичната обстановка разграничението е ясно: <strong>улицата е свободна</strong> (никоя заповед не я забранява изрично), а <strong>паркът е забранен</strong> (Заповед РД-01-143). МВР може да глобява само при нарушение на <em>изрично</em> посочено забранено място. Главният секретар на МВР изви навсякъде превишавайки правомощията си — твърди юристи.</p>
+  </div>
+  <div class="crit-box care">
+    <h4>⚡ Служебно правителство + Пандемия = Правен вакуум?</h4>
+    <p>Служебният кабинет <em>може</em> да управлява епидемична обстановка (тя е текущо дело), но <strong>не може да промени бюджета</strong> за финансиране на здравни мерки. Министърът на здравеопазването запазва правомощията си. Единственият проблем: липса на парламентарен контрол, докато НС е разпуснато. Кой контролира служебния кабинет? — Само Президентът и Конституционният съд.</p>
+  </div>
+  <div class="crit-box const">
+    <h4>⚡ Контрол в безвластие — Кой проверява проверяващите?</h4>
+    <p>При служебно правителство + разпуснато НС: <strong>парламентарен контрол липсва</strong>. Единственият реален контрол е: (1) <strong>Президентът</strong> — може да сезира КС; (2) <strong>Конституционен съд</strong> — може да обяви актове за противоконституционни; (3) <strong>Административните съдилища</strong> — обжалване на конкретни заповеди. Прокуратурата е независима — тя е пълна по всяко време.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="sep"></div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+  <div>
+    <div class="section-header" style="font-size:8px">КЛЮЧОВИ ЗАКОНИ</div>
+    <p style="font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); line-height:2">
+      КРБ Чл.84 т.12 · Чл.99 ал.5 · Чл.35 · Чл.48 · Чл.57<br>
+      Закон за извънредното положение (ДВ бр.28/2020)<br>
+      Закон за здравето Чл.61 · Чл.63<br>
+      ЗМВР Чл.70 · Чл.72 · Чл.2<br>
+      НК Чл.355 ал.1 и ал.2<br>
+      ЗАНН Чл.40 · Чл.57 · Чл.59 · Чл.63<br>
+      КС Решение №20/23.XII.1992 по к.д. №30/1992<br>
+      Заповед МЗ РД-01-143/20.03.2020
+    </p>
+  </div>
+  <div>
+    <div class="section-header" style="font-size:8px">КРИТИЧНО РАЗГРАНИЧЕНИЕ</div>
+    <p style="font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); line-height:2">
+      ИЗВЪНРЕДНО ПОЛОЖЕНИЕ → обявява НС (Чл.84 т.12)<br>
+      ЕПИДЕМИЧНА ОБСТАНОВКА → обявява МС по предложение<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;на Главния здравен инспектор<br>
+      СЛУЖЕБЕН КАБИНЕТ → назначава Президентът<br>
+      КАРАНТИНА → нарежда Министър Здраве (Чл.61 ЗЗ)<br>
+      ГЛОБИ → налага МВР по ЗАНН · обжалват се в РС (7 дни)
+    </p>
+  </div>
+</div>
+<p style="font-family:'Space Mono',monospace; font-size:8px; color:#1e2533; margin-top:16px; text-align:center; letter-spacing:2px">
+  САМО ЗА ИНФОРМАЦИОННИ ЦЕЛИ · НЕ Е ПРАВЕН СЪВЕТ · АКТУАЛНО КЪМ 03/2026
+</p>
+
+</div>
 </body>
 </html>
